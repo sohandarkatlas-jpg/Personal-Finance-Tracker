@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Personal Finance Tracker</title>
+<style>
+:root{--bg:#f7f8fb;--panel:#ffffff;--panel2:#f8f9fc;--line:#e8eaf0;--text:#303442;--muted:#858b98;--green:#168653;--red:#e34c69;--blue:#ed4770;--yellow:#e8b95a}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+.home-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:#fff;text-align:center}
+.home-content h1{margin:0;color:#303442;font-size:clamp(28px,5vw,42px);font-weight:600;letter-spacing:-.04em}
+.home-content p{margin:10px 0 26px;color:#858b98;font-size:16px}
+.home-content button{padding:11px 22px;font-size:13px;border-radius:8px}
+.setup-card{width:min(100%,390px);text-align:left;background:#fff;border:1px solid #eceef3;border-radius:12px;padding:25px;box-shadow:0 6px 24px rgba(35,45,65,.045)}
+.setup-card h1{font-size:24px;margin:0;color:#303442;font-weight:600;letter-spacing:-.03em}
+.setup-card>p{color:#858b98;margin:6px 0 20px;font-size:13px}
+.setup-card label{display:grid;gap:6px;margin:12px 0;color:#606777;font-size:12px}
+.setup-card select{width:100%;padding:10px}
+.setup-card button{width:100%;margin-top:12px;padding:11px}
+.setup-divider{height:1px;background:#eceef3;margin:20px 0}
+.setup-card h2{font-size:14px;font-weight:650;margin:18px 0 4px;color:#303442}
+.setup-category-defaults{display:grid;gap:8px;margin-top:8px}
+.setup-category-row{display:grid;grid-template-columns:1fr 135px;gap:10px;align-items:center;color:#606777;font-size:12px}
+.setup-category-row input{width:100%;text-align:right;padding:8px}
+@media(max-width:420px){.setup-category-row{grid-template-columns:1fr 110px}}
+body{margin:0;background:linear-gradient(135deg,#fbf7f9 0%,#f5f7fb 55%,#f8f9fc 100%);color:var(--text);font:13px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial;letter-spacing:0}
+.wrap{max-width:1400px;margin:auto;padding:34px 26px 56px}.top{display:flex;justify-content:space-between;gap:16px;align-items:center;margin-bottom:22px}.eyebrow{color:var(--muted);font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}.top h1{font-size:25px;font-weight:600;margin:3px 0 2px;letter-spacing:-.035em}.sub{color:var(--muted);font-size:12px}.actions{display:flex;gap:8px;flex-wrap:wrap}
+button,.btn{border:1px solid var(--line);background:#fff;color:var(--text);border-radius:8px;padding:9px 13px;font-size:12px;font-weight:550;cursor:pointer;box-shadow:0 2px 8px rgba(35,45,65,.035)}button:hover{border-color:var(--blue);color:var(--blue)}button.primary{background:#800020;color:#fff;border-color:#800020}button.danger{color:var(--red)}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:24px 0}.card{background:#fff;border:1px solid #eceef3;border-radius:12px;padding:17px;min-width:0;box-shadow:0 5px 20px rgba(35,45,65,.045)}.card .label{color:var(--muted);font-size:11px;font-weight:500}.card .value{font-size:22px;font-weight:600;letter-spacing:-.03em;margin:7px 0 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.positive{color:var(--green)}.negative{color:var(--red)}.hint{font-size:10px;color:var(--muted)}
+.layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(360px,1fr);gap:17px}.aside-stack{display:grid;align-content:start;gap:17px;min-width:0}.panel{background:var(--panel);border:1px solid #eceef3;border-radius:12px;padding:15px;min-width:0;box-shadow:0 6px 24px rgba(35,45,65,.045)}.panel-head{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:9px}.panel h2{font-size:15px;font-weight:600;margin:0;letter-spacing:-.01em}.panel p{color:var(--muted);margin:3px 0 0;font-size:11px}
+select,input{background:#ffffff;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px;min-width:0;font:inherit}input[type=number]{width:100%;text-align:right}.month-picker-row{display:flex;align-items:center;margin:0 0 8px}.month-picker-row select{width:160px;padding:7px 10px;font-size:12px}
+.table-wrap{overflow:auto;border:1px solid #eceef3;border-radius:9px}table{width:100%;border-collapse:collapse;min-width:560px}th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:right}th{background:#edf2f8;color:#64748b;font-size:10px;font-weight:600;text-transform:none;letter-spacing:0}th:first-child,td:first-child{text-align:left}tr:last-child td{border-bottom:0}.section-row td{font-weight:700;font-size:10px;text-transform:uppercase;letter-spacing:.07em;padding:10px 12px;color:#fff}.section-row.income-section td{background:#00A86B;color:#fff}.section-row.expense-section td{background:#800020;color:#fff}.total-row td{font-weight:650;background:#f4f8f6}.row-label{display:flex;align-items:center;gap:8px}.dot{display:none}.editable{width:112px;max-width:100%;padding:5px 7px;height:31px;font-size:12px}.income-input{border-color:#b9dfc9;background:#edf9f0;color:#245b3c}.expense-input{border-color:#f0c2c7;background:#fff0f1;color:#8e3440}.muted{color:var(--muted)}.chart-scroll{overflow:visible;padding-bottom:0}
+.column-chart{height:350px;width:100%;min-width:0;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));align-items:end;gap:8px;padding:20px 4px 0;border-bottom:1px solid #e9edf2}
+.chart-column{height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px;min-width:0}
+.chart-value{position:absolute;left:50%;bottom:calc(var(--bar-height) + 7px);transform:translateX(-50%);font-size:10px;font-weight:650;color:#414858;white-space:nowrap;line-height:1.2;writing-mode:horizontal-tb;letter-spacing:-.01em;pointer-events:none}
+.chart-track{position:relative;height:275px;width:100%;display:flex;align-items:flex-end;justify-content:center}
+.chart-bar{width:min(23px,82%);min-width:5px;border-radius:5px 5px 2px 2px;background:linear-gradient(180deg,#00A86B,#55c99b);box-shadow:0 2px 6px rgba(0,168,107,.13)}.chart-month{font-size:10px;color:#7b8493}.loan-progress-layout{display:flex;align-items:center;gap:20px;padding:12px 4px 5px}.loan-ring-wrap{width:142px;min-width:142px;height:142px}.loan-ring-wrap svg{width:100%;height:100%;overflow:visible}.loan-details{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px;flex:1;min-width:0}.loan-details span{display:block;color:#7b8493;font-size:10px;margin-bottom:4px}.loan-details strong{font-size:15px;color:#283142;font-weight:650}.loan-payoff{grid-column:1/-1;color:#800020;background:#f8eef1;border-radius:8px;padding:9px 11px;font-size:11px;font-weight:600}@media(max-width:520px){.loan-progress-layout{gap:10px}.loan-ring-wrap{width:116px;min-width:116px;height:116px}.loan-details{gap:10px}.loan-details strong{font-size:13px}}
+.balance-box{background:#fff;border:1px solid #eceef3;padding:16px;border-radius:11px;margin-top:15px;box-shadow:0 4px 16px rgba(35,45,65,.035)}
+.cashflow-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.cashflow-title{font-size:13px;font-weight:650;margin-bottom:2px}
+.credit-date{font-size:12px;font-weight:550;text-align:right;color:var(--text)}
+.cashflow-values{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding-top:12px}
+.cashflow-item{display:flex;flex-direction:column;gap:5px;padding:12px 13px;background:#f8f9fc;border:1px solid #edf0f4;border-radius:9px}
+.cashflow-item strong{font-size:17px;font-weight:650;letter-spacing:-.02em}
+.cashflow-item.positive{background:#eff8f2;border-color:#dcefe2}
+.cashflow-item.positive strong{color:#14845d}
+.cashflow-item.negative{background:#fff1f3;border-color:#f7dce2}
+.cashflow-item.negative strong{color:#d9485f}
+.small{font-size:11px;color:var(--muted)}.note{border-left:3px solid var(--yellow);padding:9px 11px;background:#fff8e8;border-radius:0 9px 9px 0;color:#805b13;font-size:12px;margin-top:12px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.form-grid label{display:grid;gap:5px;color:var(--muted);font-size:11px}.form-grid .full{grid-column:1/-1}.add-row{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}.add-row input{flex:1;min-width:100px}.footer{margin-top:16px;color:var(--muted);font-size:11px;text-align:center}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.column-chart{gap:3px}.chart-value{font-size:8px}.chart-month{font-size:9px}.cashflow-head{align-items:flex-start;flex-direction:column;gap:5px}.credit-date{text-align:left}.cashflow-values{gap:7px}.cashflow-item{padding:9px}.cashflow-item strong{font-size:15px}.wrap{padding:18px 12px 35px}.top{align-items:flex-start;flex-direction:column}.top h1{font-size:24px}.cards{gap:8px}.card{padding:12px}.card .value{font-size:19px}.panel{padding:12px}.form-grid{grid-template-columns:1fr}.form-grid .full{grid-column:auto}}
+
+.nav-tabs{display:flex;gap:7px;margin:0 0 20px;flex-wrap:wrap}.nav-tabs button.active{background:#800020;color:#fff;border-color:#800020}
+.setup-card{max-height:90vh;overflow:auto}.setup-expense-row,.setup-loan-row{display:grid;grid-template-columns:1fr 120px 34px;gap:7px;align-items:center;margin:7px 0}.setup-expense-row input,.setup-loan-row input{width:100%;min-width:0}.setup-card .check-line{display:flex;align-items:center;gap:8px}.setup-card .check-line input{width:auto}.setup-help{font-size:11px;color:var(--muted)}
+.info-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.info-group{background:#fff;border:1px solid #eceef3;border-radius:10px;padding:14px}.info-group h3{font-size:13px;margin:0 0 10px}.info-line{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid #f0f1f4;font-size:12px}.info-line span{color:var(--muted)}.info-editor{display:grid;grid-template-columns:1fr 1fr;gap:9px}.info-editor label{display:grid;gap:5px;font-size:11px;color:var(--muted)}
+.loan-card{background:#fff;border:1px solid #eceef3;border-radius:11px;padding:14px;margin-top:12px}.loan-card strong{font-size:14px}.loan-mini-track{height:8px;background:#f2e9ec;border-radius:9px;overflow:hidden;margin:12px 0}.loan-mini-track span{display:block;height:100%;background:#800020}.loan-mini-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.loan-mini-grid span{display:block;color:var(--muted);font-size:10px}.loan-mini-grid b{font-size:13px}
+@media(max-width:520px){.info-grid,.info-editor{grid-template-columns:1fr}}
+
+/* Spacious onboarding layout */
+#setupScreen{align-items:flex-start;justify-content:center;padding:28px 3vw;overflow-y:auto}
+.setup-card{width:min(1120px,100%);max-height:calc(100vh - 56px);overflow-y:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px 22px;padding:30px 34px;box-sizing:border-box}
+.setup-intro,.setup-actions{grid-column:1/-1}
+.setup-intro{padding-bottom:5px;border-bottom:1px solid #eceef3}
+.setup-intro h1{margin-top:4px}
+.setup-intro>p{margin:6px 0 12px}
+.setup-section{min-width:0;background:#fbfbfc;border:1px solid #edf0f4;border-radius:10px;padding:18px}
+.setup-section h2{margin:0 0 10px;font-size:15px}
+.setup-section>p,.setup-help{font-size:12px;color:#858b98;margin:0 0 12px}
+.setup-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px}
+.setup-card label{min-width:0}
+.setup-card input:not([type=checkbox]){width:100%;box-sizing:border-box;padding:10px;border:1px solid #e1e4ea;border-radius:7px;background:#fff}
+.setup-category-row,.setup-expense-row{grid-template-columns:minmax(0,1fr) minmax(90px,130px);gap:10px}
+.setup-loan-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.setup-loan-row input{min-width:0}
+.setup-loan-row button{grid-column:1/-1}
+.setup-card button{width:auto}
+.setup-actions{display:flex;justify-content:flex-end;padding-top:2px}
+.setup-actions button{min-width:190px;margin:0}
+.setup-loans .check-line{display:flex;align-items:center;gap:9px}
+.setup-loans .check-line input{width:auto}
+@media(max-width:700px){
+ #setupScreen{padding:12px;align-items:flex-start}
+ .setup-card{width:100%;max-height:calc(100vh - 24px);grid-template-columns:1fr;padding:20px;gap:12px}
+ .setup-intro,.setup-actions{grid-column:1}
+ .setup-fields{grid-template-columns:1fr 1fr}
+ .setup-actions button{width:100%}
+}
+@media(max-width:420px){.setup-fields{grid-template-columns:1fr}}
+
+
+/* Use the available viewport for onboarding instead of a narrow scrolling card */
+#setupScreen{
+ min-height:100vh;
+ height:100vh;
+ box-sizing:border-box;
+ padding:18px 2vw;
+ overflow:auto;
+ align-items:center;
+ justify-content:center;
+}
+#setupScreen .setup-card{
+ width:96vw;
+ max-width:1600px;
+ max-height:none;
+ overflow:visible;
+ box-sizing:border-box;
+ grid-template-columns:repeat(3,minmax(0,1fr));
+ grid-template-rows:auto 1fr auto;
+ gap:14px;
+ padding:22px 26px;
+}
+#setupScreen .setup-intro,#setupScreen .setup-actions{grid-column:1/-1}
+#setupScreen .setup-intro{padding-bottom:8px}
+#setupScreen .setup-section{padding:15px;min-width:0}
+#setupScreen .setup-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+#setupScreen .setup-section h2{margin-bottom:7px}
+#setupScreen .setup-section>p,#setupScreen .setup-help{margin-bottom:8px}
+#setupScreen .setup-card label{margin:7px 0}
+#setupScreen .setup-card input:not([type=checkbox]){padding:8px 9px}
+#setupScreen .setup-category-defaults{gap:6px}
+#setupScreen .setup-expense-row{grid-template-columns:minmax(0,1fr) minmax(85px,115px) 30px;gap:6px}
+#setupScreen .setup-expense-row button{width:30px;min-width:30px;padding:6px;margin:0}
+#setupScreen .setup-loan-row{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+#setupScreen .setup-loan-row button{grid-column:auto;width:30px;min-width:30px;padding:6px;margin:0}
+#setupScreen .setup-actions{padding-top:0}
+@media(max-width:900px){
+ #setupScreen{height:auto;min-height:100vh;align-items:flex-start;padding:12px}
+ #setupScreen .setup-card{width:100%;grid-template-columns:repeat(2,minmax(0,1fr));padding:18px;gap:12px}
+ #setupScreen .setup-loans{grid-column:1/-1}
+}
+@media(max-width:600px){
+ #setupScreen .setup-card{grid-template-columns:1fr}
+ #setupScreen .setup-intro,#setupScreen .setup-actions,#setupScreen .setup-loans{grid-column:1}
+ #setupScreen .setup-fields{grid-template-columns:1fr 1fr}
+ #setupScreen .setup-loan-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #setupScreen .setup-actions button{width:100%}
+}
+@media(max-width:400px){#setupScreen .setup-fields{grid-template-columns:1fr}}
+
+
+/* Final onboarding spacing: let the three panels occupy the viewport height */
+#setupScreen{padding:22px 2vw;align-items:center;justify-content:center}
+#setupScreen .setup-card{
+ min-height:min(72vh,720px);
+ align-content:stretch;
+ grid-template-rows:auto minmax(360px,1fr) auto;
+}
+#setupScreen .setup-section{height:100%;box-sizing:border-box}
+#setupScreen .setup-income{grid-column:1}
+#setupScreen .setup-expenses{grid-column:2}
+#setupScreen .setup-loans{grid-column:3}
+#setupScreen .setup-section>h2{font-size:16px}
+#setupScreen .setup-fields{row-gap:10px}
+#setupScreen .setup-expense-row{grid-template-columns:minmax(0,1fr) minmax(100px,125px) 34px;align-items:center}
+#setupScreen .setup-expense-row button,
+#setupScreen .setup-loan-row button{
+ width:30px!important;min-width:30px;height:30px;margin:0!important;padding:0!important;
+ display:inline-flex;align-items:center;justify-content:center;
+ border:1px solid #f0d8df;background:#fff7f8;color:#9b1736;
+ border-radius:50%;font-size:17px;line-height:1;box-shadow:none;
+}
+#setupScreen .setup-expense-row button:hover,
+#setupScreen .setup-loan-row button:hover{background:#fce9ee;border-color:#e8b9c6}
+#setupScreen .setup-actions{align-self:end}
+@media(max-width:900px){
+ #setupScreen .setup-card{min-height:0;grid-template-rows:auto auto auto}
+ #setupScreen .setup-income,#setupScreen .setup-expenses{grid-column:auto}
+ #setupScreen .setup-loans{grid-column:1/-1}
+ #setupScreen .setup-section{height:auto;min-height:260px}
+}
+@media(max-width:600px){
+ #setupScreen .setup-card{min-height:0}
+ #setupScreen .setup-loans{grid-column:1}
+ #setupScreen .setup-section{min-height:0}
+}
+
+
+/* Match the fixed-expense row treatment across both setup lists */
+#setupScreen .setup-expense-row{
+ display:grid;grid-template-columns:minmax(0,1fr) minmax(105px,130px) 30px;
+ gap:8px;align-items:center;margin:8px 0;padding:9px;
+ background:#fff;border:1px solid #e9ebf0;border-radius:9px;
+}
+#setupScreen .setup-loan-card{
+ background:#fff;border:1px solid #e9ebf0;border-radius:9px;
+ padding:10px;margin:8px 0;
+}
+#setupScreen .setup-loan-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px;color:#606777;font-size:11px;font-weight:600}
+#setupScreen .setup-loan-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#setupScreen .setup-loan-row input{min-width:0;width:100%;box-sizing:border-box}
+#setupScreen .setup-remove{
+ width:28px!important;min-width:28px;height:28px;margin:0!important;padding:0!important;
+ display:inline-flex;align-items:center;justify-content:center;
+ border:1px solid #f0d8df!important;background:#fff7f8!important;color:#9b1736!important;
+ border-radius:50%!important;font-size:17px;line-height:1;box-shadow:none!important;
+}
+#setupScreen .setup-remove:hover{background:#fce9ee!important;border-color:#e8b9c6!important}
+#setupScreen .setup-loan-row input:last-child{grid-column:1/-1}
+@media(max-width:600px){
+ #setupScreen .setup-expense-row{grid-template-columns:minmax(0,1fr) 100px 28px}
+ #setupScreen .setup-loan-row{grid-template-columns:1fr 1fr}
+}
+
+
+
+
+
+
+#setupScreen .setup-income>p{
+ font-size:12px;
+ color:#858b98;
+ margin:0 0 12px;
+ padding:0 0 12px;
+ border-bottom:1px solid #e8ebf0;
+ line-height:1.45;
+}
+
+
+/* Keep the first input row at the same vertical position in income and expenses */
+#setupScreen .setup-income>p,
+#setupScreen .setup-expenses>p{
+ min-height:36px;
+ box-sizing:border-box;
+ margin:0 0 12px;
+ padding:0 0 12px;
+ border-bottom:1px solid #e8ebf0;
+ line-height:1.45;
+}
+
+
+/* Vertically align the first expense input with the first income amount input */
+#setupScreen #setupCategoryDefaults{padding-top:13px;box-sizing:border-box}
+
+
+/* Remove the extra outer frame around each fixed-expense entry */
+#setupScreen .setup-expense-row{
+ background:transparent;
+ border:0;
+ border-radius:0;
+ padding:9px 0;
+ min-height:58px;
+ box-sizing:border-box;
+}
+
+
+#setupScreen .setup-loans .check-line input[type="checkbox"]{
+ appearance:none;
+ -webkit-appearance:none;
+ width:16px;
+ height:16px;
+ flex:0 0 16px;
+ margin:0;
+ border:1.5px solid #b9bec8;
+ border-radius:4px;
+ background:#fff;
+ cursor:pointer;
+ position:relative;
+}
+#setupScreen .setup-loans .check-line input[type="checkbox"]:checked{
+ background:#800020;
+ border-color:#800020;
+}
+#setupScreen .setup-loans .check-line input[type="checkbox"]:checked::after{
+ content:"";
+ position:absolute;
+ left:4px;top:1px;
+ width:4px;height:8px;
+ border:solid #fff;border-width:0 2px 2px 0;
+ transform:rotate(45deg);
+}
+
+
+/* Mobile-first fixes: avoid nested scrolling and keep every setup section reachable */
+@media(max-width:700px){
+ html,body{width:100%;min-height:100%;overflow-x:hidden}
+ #setupScreen{
+  display:flex;
+  width:100%;
+  min-height:100svh;
+  height:auto;
+  padding:14px 10px 28px;
+  align-items:flex-start;
+  justify-content:flex-start;
+  overflow:visible;
+ }
+ #setupScreen .setup-card{
+  display:grid;
+  width:100%;
+  max-width:100%;
+  max-height:none;
+  min-height:0;
+  height:auto;
+  overflow:visible;
+  grid-template-columns:minmax(0,1fr);
+  grid-template-rows:auto;
+  gap:12px;
+  padding:16px 13px;
+  margin:0;
+ }
+ #setupScreen .setup-intro,
+ #setupScreen .setup-actions,
+ #setupScreen .setup-income,
+ #setupScreen .setup-expenses,
+ #setupScreen .setup-loans{grid-column:1}
+ #setupScreen .setup-section{height:auto;min-height:0;padding:13px}
+ #setupScreen .setup-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px}
+ #setupScreen .setup-expense-row{grid-template-columns:minmax(0,1fr) minmax(88px,110px) 28px}
+ #setupScreen .setup-loan-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #setupScreen .setup-actions button{width:100%;min-height:44px}
+ #setupScreen input{font-size:16px}
+ .wrap{padding:16px 10px 30px}
+ .layout{grid-template-columns:minmax(0,1fr)}
+ .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .panel,.card{min-width:0}
+ .table-wrap{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+}
+@media(max-width:390px){
+ #setupScreen .setup-fields{grid-template-columns:1fr}
+ #setupScreen .setup-expense-row{grid-template-columns:minmax(0,1fr) 90px 28px;gap:5px}
+ #setupScreen .setup-loan-row{grid-template-columns:1fr}
+ .cards{grid-template-columns:1fr 1fr}
+}
+
+</style>
+</head>
+<body>
+<section id="homeScreen" class="home-screen">
+  <div class="home-content">
+    <h1>Personal Finance Tracker</h1>
+    <p>Don't spend extra.</p>
+    <button id="openTrackerBtn" class="primary">Open Tracker</button>
+  </div>
+</section>
+<section id="setupScreen" class="home-screen" hidden>
+  <div class="setup-card">
+    <div class="setup-intro"><div class="eyebrow">PERSONAL FINANCE</div><h1>Set up your tracker</h1><p>Tell us about your income, regular expenses and any loans. You can update these later.</p></div>
+    <section class="setup-section setup-income"><h2>Monthly income & balance</h2>
+      <p>Enter your regular income and the balance you are starting with.</p>
+      <div class="setup-fields">
+        <label>Take-home salary (₹)<input id="setupSalary" type="number" min="0" step="1" placeholder="e.g. 70000"></label>
+        <label>Monthly bonus (₹)<input id="setupBonus" type="number" min="0" step="1" placeholder="0"></label>
+        <label>Other monthly income (₹)<input id="setupExtra" type="number" min="0" step="1" placeholder="0"></label>
+        <label>Available starting balance (₹)<input id="setupOpening" type="number" step="1" placeholder="0"></label>
+      </div>
+    </section>
+    <section class="setup-section setup-expenses"><h2>Fixed monthly expenses</h2><p>Add only the expenses that apply to you. You can add or change categories later.</p>
+      <div id="setupCategoryDefaults" class="setup-category-defaults"></div>
+      <button type="button" id="addSetupExpenseBtn">+ Add an expense</button>
+    </section>
+    <section class="setup-section setup-loans"><h2>Loans & EMIs</h2><label class="check-line"><input id="hasLoans" type="checkbox"> I have a loan or EMI</label>
+      <div id="setupLoans" hidden><p class="setup-help">Add each loan separately. Current outstanding is optional but improves the progress estimate.</p><div id="setupLoanRows"></div><button type="button" id="addSetupLoanBtn">+ Add a loan</button></div>
+    </section>
+    <div class="setup-actions"><button id="finishSetupBtn" class="primary">Create my tracker</button></div>
+  </div>
+</section>
+<div class="wrap" id="trackerApp" hidden>
+  <nav class="nav-tabs"><button id="navHome">Home</button><button id="navTracker" class="active">Tracker</button><button id="navInfo">My Info</button></nav>
+  <section id="infoScreen" hidden><header class="top"><div><div class="eyebrow">Your setup</div><h1>My Info</h1><div class="sub">Review your details and set when changes take effect.</div></div></header>
+    <section class="panel"><div class="panel-head"><div><h2>Update income defaults</h2><p>Earlier months remain unchanged.</p></div></div><div class="info-editor">
+      <label>Effective from<input id="infoEffective" type="month" value="2027-01"></label><label>Monthly salary (₹)<input id="infoSalary" type="number" min="0"></label><label>Monthly bonus (₹)<input id="infoBonus" type="number" min="0"></label><label>Other income (₹)<input id="infoExtra" type="number" min="0"></label><label>Starting balance (₹)<input id="infoOpening" type="number"></label></div><div class="add-row"><button class="primary" id="saveInfoBtn">Save changes from this month</button></div></section>
+    <section class="panel" style="margin-top:16px"><div class="panel-head"><div><h2>Your saved information</h2></div></div><div id="infoSummary" class="info-grid"></div></section>
+  </section><div id="trackerScreen">
+  <header class="top">
+    <div><div class="eyebrow">Your money, in one place</div><h1>Personal Finance Tracker</h1><div class="sub">Monthly budget · salary credited on the last day of each month</div></div>
+    <div class="actions"><button id="exportBtn">Export CSV</button><button id="resetBtn" class="danger">Reset data</button></div>
+  </header>
+  <section class="cards">
+    <div class="card"><div class="label">Income this month</div><div class="value positive" id="kIncome">₹0</div><div class="hint" id="salaryHint">Including all income items</div></div>
+    <div class="card"><div class="label">Expenses this month</div><div class="value" id="kExpense">₹0</div><div class="hint">Based on editable categories</div></div>
+    <div class="card"><div class="label">Monthly savings</div><div class="value positive" id="kSurplus">₹0</div><div class="hint">Income - Expenses</div></div>
+    <div class="card"><div class="label">Closing balance</div><div class="value" id="kBalance">₹0</div><div class="hint">Opening balance + monthly surplus</div></div>
+  </section>
+  <div class="layout">
+    <main class="panel">
+      <div class="panel-head"><div><h2>Monthly ledger</h2><p>Choose a month and edit any amount directly.</p></div><select id="yearSelect" aria-label="Year"></select></div>
+      <div class="month-picker-row"><select id="monthSelect" aria-label="Month"></select></div>
+      <div class="table-wrap"><table><thead><tr><th>Category</th><th>Amount (₹)</th></tr></thead><tbody id="ledger"></tbody></table></div>
+      <div class="balance-box">
+        <div class="cashflow-head">
+          <div><div class="cashflow-title">Cash position</div><div class="small">Salary funding this month</div></div>
+          <strong id="creditDate" class="credit-date">—</strong>
+        </div>
+        <div class="cashflow-values">
+          <div class="cashflow-item"><span class="small">Previous month closing</span><strong id="openingBalance">₹0</strong></div>
+          <div class="cashflow-item"><span class="small">This month's income</span><strong id="monthIncome">₹0</strong></div>
+          <div class="cashflow-item"><span class="small">This month's expenses</span><strong id="monthExpenses">₹0</strong></div>
+          <div class="cashflow-item closing"><span class="small">Closing balance</span><strong id="closingBalance">₹0</strong></div>
+        </div>
+      </div>
+      <div class="note" id="timingNote">Salary is credited at month-end and becomes available in the following month. For example, December salary funds January expenses. Other income and expenses are assigned to the month shown.</div>
+    </main>
+    <aside class="aside-stack">
+      <section class="panel">
+        <div class="panel-head"><div><h2>Year at a glance</h2><p>Projected savings balance by month</p></div></div>
+        <div class="chart-scroll"><div id="yearBars" class="column-chart"></div></div>
+      </section>
+      <section class="panel">
+        <div class="panel-head"><div><h2>Manage categories</h2><p>Add another income or expense line.</p></div></div>
+        <div class="form-grid">
+          <label class="full">Category name<input id="newName" placeholder="e.g. Insurance"></label>
+          <label>Type<select id="newType"><option value="expense">Expense</option><option value="income">Income</option></select></label>
+          <label>Monthly amount (₹)<input id="newAmount" type="number" min="0" step="1" placeholder="0"></label>
+        </div>
+        <div class="add-row"><button class="primary" id="addBtn">Add category</button></div>
+        <div class="small" style="margin-top:14px">Changes save automatically in this browser. Use Export CSV for a backup or to open your data in Excel.</div>
+      </section>
+      <section class="panel" id="loansPanel" hidden><div class="panel-head"><div><h2>My loans</h2><p>Progress for each loan.</p></div></div><div id="loanCards"></div></section>
+    </aside>
+  </div>
+  <div class="footer">Private local tracker · Data stays in this browser unless you export it.</div>
+  </div></div>
+<script>
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const fmt=n=>'₹'+Math.round(Number(n)||0).toLocaleString('en-IN');
+const uid=()=>Math.random().toString(36).slice(2,9);
+const base={
+ year:2027, selected:0, opening:0, previousSalary:0, loans:[], setupComplete:false,
+ categories:[
+  {id:'salary',name:'Salary',type:'income',values:Array(12).fill(0)},
+  {id:'bonus',name:'Bonus',type:'income',values:Array(12).fill('')},
+  {id:'extra',name:'Extra income',type:'income',values:Array(12).fill('')}
+ ]};
+let state;
+function cloneBase(){return JSON.parse(JSON.stringify(base))}
+try{state=JSON.parse(localStorage.getItem('financeTrackerV1'))||cloneBase()}catch(e){state=cloneBase()}
+if(Number(state.year)<2027) state.year=2027;
+if(state.opening===undefined) state.opening=0;
+state.loans=Array.isArray(state.loans)?state.loans:[];
+function save(){localStorage.setItem('financeTrackerV1',JSON.stringify(state))}
+function amountFor(c,m,year=state.year){if(c.id==='salary')return m===0?(year===2027?(Number(state.previousSalary)||0):(Number(c.values[11])||0)):(Number(c.values[m-1])||0);return Number(c.values[m])||0}
+function total(type,m,year=state.year){return state.categories.filter(c=>c.type===type).reduce((s,c)=>s+amountFor(c,m,year),0)}
+function monthName(m){return MONTHS[m]+' '+state.year}
+function openingAt(m){
+ if(state.year===2027)return m===0?(Number(state.opening)||0):closingAt(m-1);
+ return m===0?closingAtYear(state.year-1,11):closingAt(m-1);
+}
+function closingAt(m){return openingAt(m)+total('income',m,state.year)-total('expense',m,state.year)}
+function closingAtYear(year,month){
+ let balance=Number(state.opening)||0;
+ for(let y=2027;y<=year;y++){
+  const lastMonth=y===year?month:11;
+  for(let i=0;i<=lastMonth;i++)balance+=total('income',i,y)-total('expense',i,y);
+ }
+ return balance;
+}
+function render(){
+ const ys=document.getElementById('yearSelect');ys.innerHTML='';Array.from({length:14},(_,i)=>2027+i).forEach(y=>{let o=document.createElement('option');o.value=y;o.textContent=y;o.selected=y===state.year;ys.append(o)});
+ const ms=document.getElementById('monthSelect');ms.innerHTML='';MONTHS.forEach((m,i)=>{let o=document.createElement('option');o.value=i;o.textContent=m;o.selected=i===state.selected;ms.append(o)});
+ const m=state.selected, inc=total('income',m),exp=total('expense',m),sur=inc-exp,bal=closingAt(m);
+ document.getElementById('kIncome').textContent=fmt(inc);document.getElementById('kExpense').textContent=fmt(exp);document.getElementById('kSurplus').textContent=fmt(sur);document.getElementById('kSurplus').className='value '+(sur>=0?'positive':'negative');document.getElementById('kBalance').textContent=fmt(bal);document.getElementById('kBalance').className='value '+(bal>=0?'positive':'negative');
+ const last=new Date(state.year,m+1,0).getDate();let prevDate=new Date(state.year,m,0);document.getElementById('creditDate').textContent=(m===0?'31 Dec '+(state.year-1):prevDate.getDate()+' '+MONTHS[(m+11)%12]+' '+state.year)+' salary used this month';
+ document.getElementById('openingBalance').textContent=fmt(openingAt(m));
+ document.getElementById('monthIncome').textContent=fmt(inc);
+ document.getElementById('monthExpenses').textContent=fmt(exp);
+ document.getElementById('closingBalance').textContent=fmt(bal);
+ document.getElementById('openingBalance').parentElement.className='cashflow-item '+(openingAt(m)>=0?'positive':'negative');
+ document.getElementById('monthIncome').parentElement.className='cashflow-item positive';
+ document.getElementById('monthExpenses').parentElement.className='cashflow-item negative';
+ document.getElementById('closingBalance').parentElement.className='cashflow-item '+(bal>=0?'positive':'negative');
+ const body=document.getElementById('ledger');body.innerHTML='';
+ ['income','expense'].forEach(type=>{
+  let cats=state.categories.filter(c=>c.type===type);
+  let sr=document.createElement('tr');sr.className='section-row '+(type==='income'?'income-section':'expense-section');sr.innerHTML='<td colspan="2">'+(type==='income'?'Income':'Expenses')+'</td>';body.append(sr);
+  cats.forEach(c=>{let tr=document.createElement('tr');let td1=document.createElement('td');td1.innerHTML='<span class="row-label"><span class="dot" style="background:'+(type==='income'?'var(--green)':'var(--red)')+'"></span></span>';td1.querySelector('.row-label').append(document.createTextNode(c.name));let td2=document.createElement('td');let inp=document.createElement('input');let hasValue=!(c.values[m]===''||c.values[m]===null||c.values[m]===undefined);inp.className='editable '+(type==='income'?'income-input':(hasValue?'expense-input':''));inp.type='number';inp.min='0';inp.step='1';inp.value=((c.values[m]===''||c.values[m]===null||c.values[m]===undefined)&&c.id!=='salary'?'':amountFor(c,m));inp.setAttribute('aria-label',c.name+' amount');inp.onchange=()=>{let v=inp.value.trim()===''?'':Math.max(0,Number(inp.value)||0);if(c.id==='salary'){if(m===0)state.previousSalary=Number(v)||0;else c.values[m-1]=Number(v)||0}else c.values[m]=v;save();render()};td2.append(inp);tr.append(td1,td2);body.append(tr)});
+  let tr=document.createElement('tr');tr.className='total-row';tr.innerHTML='<td>Total '+(type==='income'?'income':'expenses')+'</td><td>'+fmt(total(type,m))+'</td>';body.append(tr);
+ });
+ renderBars();
+ renderLoanBars();
+}
+function renderLoanBars(){const panel=document.getElementById('loansPanel'),holder=document.getElementById('loanCards');holder.innerHTML='';const loans=state.loans||[];panel.hidden=!loans.length;loans.forEach(l=>{const original=Number(l.original)||0,paid=Number(l.paid)||0,out=l.outstanding!==''&&l.outstanding!=null?Number(l.outstanding):Math.max(0,original-paid),pct=original?Math.max(0,Math.min(100,(original-out)/original*100)):0;const card=document.createElement('div');card.className='loan-card';card.innerHTML='<div><strong></strong><span style="float:right" class="small">'+Math.round(pct)+'% repaid</span></div><div class="loan-mini-track"><span style="width:'+pct+'%"></span></div><div class="loan-mini-grid"><div><span>Original amount</span><b>'+fmt(original)+'</b></div><div><span>Outstanding</span><b>'+fmt(out)+'</b></div><div><span>Amount paid</span><b>'+fmt(paid)+'</b></div><div><span>Monthly EMI</span><b>'+fmt(l.emi)+'</b></div><div><span>Interest rate</span><b>'+(Number(l.interest)||0)+'% p.a.</b></div><div><span>Tenure</span><b>'+(Number(l.tenure)||0)+' months</b></div></div>';card.querySelector('strong').textContent=l.name||'Loan';holder.append(card)})}
+
+function renderBars(){let el=document.getElementById('yearBars');el.innerHTML='';let vals=MONTHS.map((_,i)=>closingAt(i));let max=Math.max(1,...vals.map(v=>Math.abs(v)));vals.forEach((v,i)=>{let col=document.createElement('div');col.className='chart-column';let h=Math.max(3,Math.abs(v)/max*275);let short=v===0?'0':(Math.abs(v)>=100000?(Math.abs(v)/100000).toFixed(1)+'L':Math.abs(v)>=1000?(Math.abs(v)/1000).toFixed(1)+'k':Math.abs(v).toFixed(0));col.innerHTML='<div class="chart-track" style="--bar-height:'+h+'px"><div class="chart-value" title="'+fmt(v)+'">'+(v<0?'-':'')+short+'</div><div class="chart-bar" title="'+fmt(v)+'" style="height:'+h+'px;'+''+'"></div></div><div class="chart-month">'+MONTHS[i].slice(0,3)+'</div>';el.append(col)})}
+document.getElementById('yearSelect').onchange=e=>{state.year=Number(e.target.value);save();render()};
+document.getElementById('monthSelect').onchange=e=>{state.selected=Number(e.target.value);save();render()};
+document.getElementById('addBtn').onclick=()=>{let name=document.getElementById('newName').value.trim(),type=document.getElementById('newType').value,amount=Math.max(0,Number(document.getElementById('newAmount').value)||0);if(!name){alert('Enter a category name.');return}state.categories.push({id:uid(),name,type,values:Array(12).fill(amount)});document.getElementById('newName').value='';document.getElementById('newAmount').value='';save();render()};
+document.getElementById('resetBtn').onclick=()=>{if(confirm('Reset all entries to the original figures from your uploaded sheet?')){state=cloneBase();save();render()}};
+document.getElementById('exportBtn').onclick=()=>{let rows=[['Year',state.year],['Month','Category','Type','Amount']];state.categories.forEach(c=>c.values.forEach((v,i)=>rows.push([state.year,MONTHS[i],c.name,c.type,v])));let csv=rows.map(r=>r.map(x=>'"'+String(x).replaceAll('"','""')+'"').join(',')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='personal-finance-'+state.year+'.csv';a.click();URL.revokeObjectURL(a.href)};
+render();
+
+let setupAnswers={monthlyIncome:'',bonus:'',extra:'',opening:'',fixedExpenses:[],loans:[]};
+try{const saved=JSON.parse(localStorage.getItem('financeTrackerSetup'));if(saved)setupAnswers={...setupAnswers,...saved}}catch(e){}
+function setupRemoveButton(row){const x=document.createElement('button');x.type='button';x.className='setup-remove';x.setAttribute('aria-label','Remove');x.textContent='×';x.onclick=()=>row.remove();return x}
+function addSetupExpenseRow(name='',amount=''){const holder=document.getElementById('setupCategoryDefaults'),row=document.createElement('div');row.className='setup-expense-row';const n=document.createElement('input');n.placeholder='Expense name (e.g. Rent)';n.value=name;n.className='setup-expense-name';const a=document.createElement('input');a.type='number';a.min='0';a.placeholder='Amount (₹)';a.value=amount;a.className='setup-expense-amount';row.append(n,a,setupRemoveButton(row));holder.append(row)}
+function addSetupLoanRow(l={}){const row=document.createElement('div');row.className='setup-loan-card';const head=document.createElement('div');head.className='setup-loan-head';const title=document.createElement('span');title.textContent=l.name||'Loan details';head.append(title,setupRemoveButton(row));row.append(head);const fields=document.createElement('div');fields.className='setup-loan-row';[['name','Loan name','text'],['original','Original amount (₹)','number'],['tenure','Tenure (months)','number'],['emi','Monthly EMI (₹)','number'],['interest','Interest % p.a.','number'],['paid','Amount already paid (₹)','number'],['outstanding','Current outstanding (₹)','number']].forEach(([k,ph,t])=>{const i=document.createElement('input');i.dataset.key=k;i.type=t;i.placeholder=ph;i.value=l[k]??'';if(t==='number')i.min='0';i.oninput=()=>{if(k==='name')title.textContent=i.value||'Loan details'};fields.append(i)});row.append(fields);document.getElementById('setupLoanRows').append(row)}
+function populateSetup(){document.getElementById('setupSalary').value=setupAnswers.monthlyIncome||'';document.getElementById('setupBonus').value=setupAnswers.bonus||'';document.getElementById('setupExtra').value=setupAnswers.extra||'';document.getElementById('setupOpening').value=setupAnswers.opening||'';const h=document.getElementById('setupCategoryDefaults');h.innerHTML='';(setupAnswers.fixedExpenses.length?setupAnswers.fixedExpenses:[{}]).forEach(x=>addSetupExpenseRow(x.name||'',x.amount??''));const showLoans=setupAnswers.hasLoans===true;document.getElementById('hasLoans').checked=showLoans;document.getElementById('setupLoans').hidden=!showLoans;document.getElementById('setupLoanRows').innerHTML='';if(showLoans)setupAnswers.loans.forEach(addSetupLoanRow)}
+document.getElementById('addSetupExpenseBtn').onclick=()=>addSetupExpenseRow();document.getElementById('addSetupLoanBtn').onclick=()=>addSetupLoanRow();document.getElementById('hasLoans').onchange=e=>{document.getElementById('setupLoans').hidden=!e.target.checked;if(e.target.checked&&!document.getElementById('setupLoanRows').children.length)addSetupLoanRow()};
+document.getElementById('openTrackerBtn').onclick=()=>{document.getElementById('homeScreen').hidden=true;if(state.setupComplete){document.getElementById('trackerApp').hidden=false;document.getElementById('setupScreen').hidden=true;render()}else{populateSetup();document.getElementById('setupScreen').hidden=false}};
+document.getElementById('finishSetupBtn').onclick=()=>{const salary=Number(document.getElementById('setupSalary').value)||0,bonus=Number(document.getElementById('setupBonus').value)||0,extra=Number(document.getElementById('setupExtra').value)||0,opening=Number(document.getElementById('setupOpening').value)||0;const expenses=[];document.querySelectorAll('.setup-expense-row').forEach(r=>{const name=r.querySelector('.setup-expense-name').value.trim(),v=r.querySelector('.setup-expense-amount').value;if(name&&v!=='')expenses.push({name,amount:Number(v)||0})});const loans=[];if(document.getElementById('hasLoans').checked)document.querySelectorAll('.setup-loan-row').forEach(r=>{const l={};r.querySelectorAll('input').forEach(i=>l[i.dataset.key]=i.value);if(l.name&&Number(l.emi)>0)loans.push(l)});state.categories=[{id:'salary',name:'Salary',type:'income',values:Array(12).fill(salary)},{id:'bonus',name:'Bonus',type:'income',values:Array(12).fill(bonus||'')},{id:'extra',name:'Extra income',type:'income',values:Array(12).fill(extra||'')}];expenses.forEach(e=>state.categories.push({id:'fixed_'+uid(),name:e.name,type:'expense',values:Array(12).fill(e.amount),setupFixed:true}));loans.forEach(l=>state.categories.push({id:'emi_'+uid(),name:l.name+' EMI',type:'expense',values:Array(12).fill(Number(l.emi)||0),loanId:true}));state.previousSalary=salary;state.opening=opening;state.loans=loans;state.setupComplete=true;setupAnswers={monthlyIncome:salary,bonus,extra,opening,fixedExpenses:expenses,loans,hasLoans:document.getElementById('hasLoans').checked};localStorage.setItem('financeTrackerSetup',JSON.stringify(setupAnswers));save();render();document.getElementById('setupScreen').hidden=true;document.getElementById('trackerApp').hidden=false};
+function showTab(tab){document.getElementById('trackerScreen').hidden=tab==='info';document.getElementById('infoScreen').hidden=tab!=='info';['Home','Tracker','Info'].forEach(x=>document.getElementById('nav'+x).classList.toggle('active',x.toLowerCase()===tab));if(tab==='info')renderInfo()}
+document.getElementById('navHome').onclick=()=>{document.getElementById('trackerApp').hidden=true;document.getElementById('homeScreen').hidden=false};document.getElementById('navTracker').onclick=()=>showTab('tracker');document.getElementById('navInfo').onclick=()=>showTab('info');
+function renderInfo(){const get=id=>state.categories.find(c=>c.id===id);document.getElementById('infoSalary').value=get('salary')?.values?.[11]||0;document.getElementById('infoBonus').value=get('bonus')?.values?.[11]||0;document.getElementById('infoExtra').value=get('extra')?.values?.[11]||0;document.getElementById('infoOpening').value=state.opening||0;document.getElementById('infoEffective').value=state.infoEffective||'2027-01';const groups=[['Income',[['Salary',fmt(get('salary')?.values?.[11]||0)],['Bonus',fmt(get('bonus')?.values?.[11]||0)],['Other income',fmt(get('extra')?.values?.[11]||0)]]],['Fixed expenses',state.categories.filter(c=>c.type==='expense'&&!c.loanId).map(c=>[c.name,fmt(c.values?.[11]||0)])],['Loans',(state.loans||[]).map(l=>[l.name,fmt(l.outstanding||Math.max(0,(Number(l.original)||0)-(Number(l.paid)||0)))])]];document.getElementById('infoSummary').innerHTML=groups.map(([t,items])=>'<div class="info-group"><h3>'+t+'</h3>'+items.map(([n,v])=>'<div class="info-line"><span>'+n+'</span><b>'+v+'</b></div>').join('')+'</div>').join('')}
+document.getElementById('saveInfoBtn').onclick=()=>{const effective=document.getElementById('infoEffective').value;if(!effective){alert('Choose an effective month.');return}const m=Number(effective.slice(5,7))-1;[['salary','infoSalary'],['bonus','infoBonus'],['extra','infoExtra']].forEach(([id,input])=>{const c=state.categories.find(x=>x.id===id);if(c)for(let i=m;i<12;i++)c.values[i]=Number(document.getElementById(input).value)||0});state.opening=Number(document.getElementById('infoOpening').value)||0;state.previousSalary=Number(document.getElementById('infoSalary').value)||0;state.infoEffective=effective;save();render();renderInfo();alert('Saved. Earlier months in this year were left unchanged.')};
+render();if(state.setupComplete){document.getElementById('homeScreen').hidden=false;document.getElementById('setupScreen').hidden=true}
+
+</script>
+</body>
+</html>
